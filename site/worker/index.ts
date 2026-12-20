@@ -16,12 +16,6 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
-async function fetchAsset(request: Request, env: Env, pathname: string) {
-  const url = new URL(request.url);
-  url.pathname = pathname;
-  return env.ASSETS.fetch(new Request(url, request));
-}
-
 function responseJson(body: Record<string, string | boolean>, status = 200) {
   return Response.json(body, {
     status,
@@ -151,20 +145,8 @@ const worker = {
       return handleContact(request, url, env);
     }
 
-    if (url.pathname === "/") {
-      return fetchAsset(request, env, "/index.html");
-    }
-
-    const asset = await env.ASSETS.fetch(request);
-    if (asset.status !== 404) {
-      return asset;
-    }
-
-    const notFound = await fetchAsset(request, env, "/404.html");
-    return new Response(notFound.body, {
-      status: 404,
-      headers: notFound.headers,
-    });
+    // The static asset handler serves 404.html with the original 404 status.
+    return env.ASSETS.fetch(request);
   },
 };
 

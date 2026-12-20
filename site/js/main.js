@@ -268,7 +268,7 @@
     let movementTimer = null;
     carousel.tabIndex = 0;
     carousel.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight");
-    carousel.setAttribute("aria-label", `${carousel.getAttribute("aria-label")}. Use left and right arrow keys to change photograph.`);
+    carousel.setAttribute("aria-label", `${carousel.getAttribute("aria-label")}. ${document.documentElement.lang === "id" ? "Gunakan panah kiri dan kanan untuk berganti foto." : "Use left and right arrow keys to change photograph."}`);
 
     function render(nextIndex, announce) {
       index = (nextIndex + slides.length) % slides.length;
@@ -284,7 +284,7 @@
         slide.setAttribute("aria-hidden", slideIndex === index ? "false" : "true");
       });
       status.setAttribute("aria-live", announce ? "polite" : "off");
-      status.textContent = `${String(index + 1).padStart(2, "0")} of ${String(slides.length).padStart(2, "0")}. ${slides[index].dataset.caption}`;
+      status.textContent = `${String(index + 1).padStart(2, "0")} ${document.documentElement.lang === "id" ? "dari" : "of"} ${String(slides.length).padStart(2, "0")}. ${slides[index].dataset.caption}`;
     }
 
     function stop() {

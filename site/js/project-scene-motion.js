@@ -2,7 +2,7 @@
   const frames = {
     judges: ['judges-read.jpg', 'judges-debate.jpg', 'judges.jpg'],
     vision: ['vision-scan.jpg', 'vision-features.jpg', 'vision.jpg'],
-    awam: ['awam-pages.jpg', 'awam-focus.jpg', 'awam.jpg'],
+    legal: ['legal-pages.jpg', 'legal-focus.jpg', 'legal.jpg'],
     creator: ['creator-input.jpg', 'creator-organize.jpg', 'creator.jpg'],
     assessment: ['assessment-input.jpg', 'assessment-guidance.jpg', 'assessment.jpg'],
     investigation: ['investigation-input.jpg', 'investigation-draft.jpg', 'investigation.jpg'],
@@ -25,7 +25,7 @@
       pictures.forEach((image, index) => {
         image.decoding = 'async';
         const file = frames[element.dataset.scene][index];
-        image.src = `assets/project-scenes/${file.endsWith('.svg') ? file : file.replace('.jpg', '-640.webp')}`;
+        image.src = `/assets/project-scenes/${file.endsWith('.svg') ? file : file.replace('.jpg', '-640.webp')}`;
       });
     };
     let caches = [], context, width, height;

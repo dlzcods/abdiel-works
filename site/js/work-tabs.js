@@ -15,7 +15,7 @@
     indicator.style.transform = `translateX(${tab.offsetLeft}px) translateY(${tab.offsetTop + tab.offsetHeight - 1.5}px)`;
   }
 
-  function select(tab, { focus = false, scroll = false, animate = true } = {}) {
+  function select(tab, { focus = false, scroll = false, animate = true, updateHash = false } = {}) {
     let shown = null;
     tabs.forEach(t => {
       const on = t === tab;
@@ -34,6 +34,10 @@
       shown.addEventListener('animationend', () => shown.classList.remove('is-entering'), { once: true });
     }
     if (focus) tab.focus();
+    if (focus || updateHash) {
+      history.replaceState(null, '', '#' + tab.getAttribute('aria-controls'));
+      dispatchEvent(new Event("workchange"));
+    }
     // let canvases and sticky visuals measure the newly shown panel
     window.dispatchEvent(new Event('resize'));
     if (scroll) document.getElementById('work').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
@@ -42,8 +46,7 @@
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => {
       if (tab.getAttribute('aria-selected') === 'true') return;
-      select(tab);
-      try { history.replaceState(null, '', '#' + tab.getAttribute('aria-controls')); } catch (e) {}
+      select(tab, { updateHash: true });
     });
     tab.addEventListener('keydown', e => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -58,7 +61,7 @@
     const id = aliases[location.hash.slice(1)];
     if (id) select(document.getElementById(id), { scroll, animate: false });
   }
-  moveIndicator(current());
+  select(current(), { animate: false });
   requestAnimationFrame(() => list.classList.add('is-ready'));
   fromHash(true);
   window.addEventListener('hashchange', () => fromHash(true));

@@ -6,6 +6,7 @@
   if (!form || !turnstileTarget || !status) return;
 
   const submit = form.querySelector("button[type='submit']");
+  const id = document.documentElement.lang === "id";
   let turnstileToken = "";
 
   function setStatus(message, type) {
@@ -21,7 +22,7 @@
 
   function loadTurnstile(siteKey) {
     if (!siteKey) {
-      turnstileTarget.innerHTML = "<p class='contact-turnstile-note'>Spam protection activates when the live form is configured.</p>";
+      turnstileTarget.innerHTML = id ? "<p class='contact-turnstile-note'>Formulir belum aktif. Silakan hubungi saya lewat LinkedIn.</p>" : "<p class='contact-turnstile-note'>Spam protection activates when the live form is configured.</p>";
       return;
     }
 
@@ -55,17 +56,17 @@
     const message = String(data.get("message") || "").trim();
 
     if (name.length < 2 || !email.includes("@") || message.length < 30) {
-      setStatus("Please add your name, a valid email, and a little context.", "error");
+      setStatus(id ? "Isi nama, email yang valid, dan pesan minimal 30 karakter." : "Please enter your name, a valid email and at least 30 characters.", "error");
       return;
     }
     if (!turnstileToken) {
-      setStatus("Please complete spam protection before sending.", "error");
+      setStatus(id ? "Selesaikan pemeriksaan antispam sebelum mengirim." : "Please complete spam protection before sending.", "error");
       return;
     }
 
     data.append("turnstileToken", turnstileToken);
     submit.disabled = true;
-    setStatus("Sending context…");
+    setStatus(id ? "Mengirim…" : "Sending…");
 
     fetch(form.action, { method: "POST", body: data })
       .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
@@ -73,11 +74,11 @@
         if (!result.ok) throw new Error(result.body.error || "Unable to send the message.");
         form.reset();
         resetTurnstile();
-        setStatus(result.body.message || "Context received. I will get back to you soon.", "success");
+        setStatus(id ? "Pesan diterima. Saya akan segera menghubungi Anda." : result.body.message || "Context received. I will get back to you soon.", "success");
       })
       .catch(function (error) {
         resetTurnstile();
-        setStatus(error.message || "Unable to send the message.", "error");
+        setStatus(id ? "Pesan belum terkirim. Silakan coba lagi." : error.message || "Unable to send the message.", "error");
       })
       .finally(function () { submit.disabled = false; });
   });
