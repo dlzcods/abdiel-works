@@ -18,6 +18,8 @@ const entries = [
   "assets/speaker-web",
   "assets/project-scenes",
   "eeg",
+  "florist",
+  "_headers",
 ];
 
 await rm(output, { recursive: true, force: true });

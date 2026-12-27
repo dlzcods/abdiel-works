@@ -1,0 +1,4 @@
+# Nama berkas di /florist/a/ memuat kode isinya, jadi aman disimpan browser selamanya.
+/florist/a/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
