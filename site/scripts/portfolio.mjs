@@ -31,7 +31,6 @@ function getProjects(home) {
       path,
       status: match(html, /<p class="cap">\d+ · (.*?)<\/p>/),
       description: match(html, /<p class="scene-description">(.*?)<\/p>/),
-      image: match(html, /<img src="(\/assets\/[^"]+)"/),
       source: html.match(/<a class="scene-link" href="(https:[^"]+)".*?>(.*?)<\/a>/)?.slice(1),
     };
   });
@@ -172,7 +171,7 @@ ${beacon}
     const role = p.scene==="inference" ? "AI Project Manager + AI Engineer" :
       cases.includes(original) ? "AI Project Manager" : t("Researcher + Engineer","Peneliti + Engineer");
     await page(p.path,{
-      title:id?p.title:name, heading:p.question, description:id?p.description:p.meta, intro:content.intro, image:p.image, visual:content.visual,
+      title:id?p.title:name, heading:p.question, description:id?p.description:p.meta, intro:content.intro, image:`/assets/project-scenes/${p.scene}-share.png`, visual:content.visual,
       label:`${link(local("/projects/"),t("Projects","Proyek"))} / ${escape(name)} · ${role}`,
       entities:p.scene==="judges"?[paper]:p.scene==="vision"?[repo]:p.scene==="legal"?[legalPaper]:[],
       body:content.body+(id && p.scene==="legal" ? section("Publikasi",`<p>${link(legal.source[0],legalPaper.name)}. Muhammad Abdiel Al Hafiz dan tim, Journal of Informatics and Interactive Technology.</p>`) :

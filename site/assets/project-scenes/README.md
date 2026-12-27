@@ -71,3 +71,7 @@ A wide editorial illustration for a legal RAG research prototype: one question s
 ## Inference scene (on-premise regulation and financial analysis assistant)
 
 Updated 2026-11-20: three generated illustrations (transparent cutouts composited on #f7f7f5, fitted to 1536x1024). Frame order in `js/project-scene-motion.js`: `inference-input.jpg` (engineer at a laptop in front of an on-prem GPU server with a neural-network chip) → `inference-serve.jpg` (engineer thinking beside a regulation document with scales, robot pointing under a magnifying glass) → `inference.jpg` (engineer presenting a financial ratio board with charts while the robot checks items off on a clipboard). The last frame is also the static `<img>` thumbnail (`inference-640/1200.webp`). Swap the order by editing the frames array; swap images by overwriting the three JPGs and regenerating the webp sizes with cwebp. The earlier vector robot SVGs were removed.
+
+## Share images
+
+`*-share.png` (1200x630) are the link previews for the case studies. Each is one still frame from `js/project-ascii.js`, drawn 780x520 at (210, 34) on #f7f7f5 with the name and domain in Menlo 17px below. Frames used: inference .3, creator .6, assessment .8, investigation .75, judges .88, vision .3, legal .65. Re-export them if a scene changes.
