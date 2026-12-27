@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Can EEG reveal how we prefer to learn? A thesis in 3D</title>
+<meta name="claude:search" content="An interactive 3D presentation of an undergraduate thesis on EEG and learning preferences, in Indonesian and English. The reader scrolls through 19 steps, from an EEG cap on a plaster head to phase locking values, a graph convolutional network, its test scores and its explanations. Light and dark scenes, sliders to play recordings, and a switch between two tasks. Also known as an EEG explainer or thesis showcase.">
+<meta name="description" content="Follow one student from an EEG cap to a graph network's prediction, and see why the same model fails on new students. An undergraduate thesis in 3D.">
+<link rel="canonical" href="https://abdiel.works/eeg/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abdiel.works/eeg/">
+<meta property="og:title" content="Can EEG reveal how we prefer to learn?">
+<meta property="og:description" content="A thesis in 3D. Follow the EEG recordings of 28 students, from the sensor cap to the model’s answer.">
+<meta property="og:image" content="https://abdiel.works/eeg/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e6ebf1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%231b2740'/%3E%3Cpath d='M10 27 20 9l10 18z' fill='none' stroke='%237fb0ff' stroke-width='2.5'/%3E%3Cpath d='M10 27h20' stroke='%23ff6a52' stroke-width='4'/%3E%3Cg fill='white'%3E%3Ccircle cx='10' cy='27' r='4'/%3E%3Ccircle cx='30' cy='27' r='4'/%3E%3Ccircle cx='20' cy='9' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="./start.js"></script>
+<script defer src="./data/head.js" fetchpriority="low"></script>
+<script defer src="./data/VV.js" fetchpriority="low"></script>
+<script defer src="./app.js" fetchpriority="low"></script>
+</head>
+<body class="early">
+<div id="still"><img src="./still.webp" width="864" height="624" alt="" fetchpriority="high"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="labels"></div>
+
+<header>
+  <a class="brand" href="#top">EEG study</a>
+  <nav id="nav" aria-label="Chapters">
+    <span class="drop" hidden></span><a href="#students">Data</a><a href="#phase">Graph</a><a href="#gcn">Model</a><a href="#new-students">Validation</a><a href="#result-new">Results</a><a href="#why">Explanations</a>
+  </nav>
+  <div class="switch" id="tasks" role="group" aria-label="Preference task"><button value="VV" aria-pressed="true">Visual–verbal</button><button value="AR" aria-pressed="false">Active–reflective</button></div>
+  <div class="switch" id="lang" role="group" aria-label="Language"><button value="id" lang="id" aria-label="Bahasa Indonesia" aria-pressed="false">ID</button><button value="en" lang="en" aria-label="English" aria-pressed="true">EN</button></div>
+</header>
+
+<main>
+<section id="top"><div class="panel">
+  <h1>Can EEG reveal how we prefer to learn?</h1>
+  <p class="lead">We recorded brain activity while 28 students solved puzzles, then trained a graph network to predict each student’s learning preference. How well it did depended on whether it had already met the student.</p>
+  <div class="row"><button class="primary" data-go="1"><b>Start with the students</b><i></i></button></div>
+  <p class="note keys">Scroll, or use the arrow keys or a clicker. Drag the scene to turn it.</p>
+  <p class="by"><b>Muhammad Abdiel Al Hafiz</b><br>Undergraduate thesis, Informatics<br>Universitas Amikom Purwokerto, 2026</p>
+</div></section>
+
+<section id="students"><div class="panel">
+  <h2>28 students, grouped by a questionnaire</h2>
+  <p>Before the recording, each student answered the Indonesian Index of Learning Styles. Moderate or strong scores placed them in one of four groups of seven.</p>
+  <p><span data-b="G0"></span> and <span data-b="g1"></span> students form one task. The other two groups form a second task with its own model.</p>
+  <p>We will follow the student in front, <b class="red" data-b="hero"></b>.</p>
+</div></section>
+
+<section id="cap"><div class="panel">
+  <h2>Eight sensors on the scalp</h2>
+  <p>A wet electrode cap held the sensors at standard positions. Each one measured voltage against a clip on the left ear, 250 times per second.</p>
+  <dl class="keyed"><dt>Fp</dt><dd>front of the forehead</dd><dt>F</dt><dd>frontal</dd><dt>C</dt><dd>central</dd><dt>O</dt><dd>back of the head</dd></dl>
+  <p class="note">Odd numbers sit on the left side, even numbers on the right.</p>
+</div></section>
+
+<section id="recording"><div class="panel">
+  <h2>Three minutes of puzzles</h2>
+  <p><b data-b="hero"></b> solved six reasoning puzzles while the cap recorded. We kept the 8–30 Hz part of the signal and cut it into 36 pieces of five seconds. Each piece becomes one graph.</p>
+  <div class="row"><button class="primary" id="playRec"><b>Play the recording</b><i></i></button><div class="switch" id="filter" role="group" aria-label="Signal"><button value="band" aria-pressed="true">8–30 Hz</button><button value="raw" aria-pressed="false">Unfiltered</button></div></div>
+  <div class="slider"><label for="seg">Piece <output id="segOut"></output></label><input type="range" id="seg" min="0" max="35" value="0"><span id="segNote"></span></div>
+  <p class="note">This is a real recording. Each trace is scaled on its own, so compare shapes rather than heights. The puzzle is an illustration.</p>
+</div></section>
+
+<section id="phase"><div class="panel">
+  <h2>Every wave is a turning hand</h2>
+  <p>A wave repeats, so at any instant it sits somewhere in its cycle. The Hilbert transform finds that position. Drawn through time, <b class="a" data-b="chA"></b> and <b class="b" data-b="chB"></b> become two coils.</p>
+  <p>The small dial lays one hand over the other. The colored wedge between them is the <b class="red">phase gap</b>.</p>
+  <div class="row"><button class="primary" id="playPhase"><b>Pause</b><i></i></button></div>
+  <div class="slider"><label for="phaseN">Time <output id="phaseOut"></output></label><input type="range" id="phaseN" min="1" max="1250" value="1"><span id="phaseNote"></span></div>
+</div></section>
+
+<section id="plv"><div class="panel">
+  <h2>Does the gap hold steady?</h2>
+  <p>Each sample adds its phase gap to the dial. If the gaps pile up on one side, the two channels keep in step and the <b class="red">arrow</b> grows. If they spread out, they cancel.</p>
+  <div class="figure"><strong id="plvBig"></strong><span id="plvNote"></span></div>
+  <div class="slider"><label for="plvN">Samples <output id="plvOut"></output></label><input type="range" id="plvN" min="1" max="1250" value="1250"></div>
+  <div class="chips" id="plvPairs"></div>
+  <p class="note">The arrow’s length is the phase locking value, or PLV. It runs from 0 to 1.</p>
+</div></section>
+
+<section id="graph"><div class="panel">
+  <h2>28 pairs make one graph</h2>
+  <p>Repeat that for every pair of sensors. A thicker thread means a higher PLV. The <b class="red">red thread</b> is the pair you just followed.</p>
+  <div id="matrix" role="group" aria-label="Phase locking values for all sensor pairs"></div>
+  <p class="note">Pick a cell, or two sensors on the head, to follow another pair. Threads show how signals relate at the scalp. They are not wiring inside the brain.</p>
+</div></section>
+
+<section id="features"><div class="panel">
+  <h2>Each sensor carries three numbers</h2>
+  <p>The graph lifts off the head. Each sensor brings its alpha power, its beta power and its strength, which adds up its seven threads.</p>
+  <div class="swatches" id="featureKey"></div>
+  <p class="note">Bars above the plate are higher than this student’s average. Bars below it are lower.</p>
+</div></section>
+
+<section id="gcn"><div class="panel">
+  <h2>Sensors listen to their neighbors</h2>
+  <p>In a graph convolution, every sensor collects a weighted mix of all eight. Strong threads carry more. The <b class="red">red links</b> show what arrives at <b data-b="chA"></b>.</p>
+  <p>The first layer turns three numbers per sensor into 64. The second turns those into 32.</p>
+  <p class="note">Tile brightness is the trained network’s real response to this five-second piece.</p>
+</div></section>
+
+<section id="pool"><div class="panel">
+  <h2>Eight sensors become one probability</h2>
+  <p>The network averages the eight sensors tile by tile. One list of 32 numbers now stands for the whole five seconds.</p>
+  <p>Two smaller layers squeeze that list into a single probability, the bead at the top.</p>
+  <div class="figure"><strong id="segP"></strong><span id="segPNote"></span></div>
+</div></section>
+
+<section id="votes"><div class="panel">
+  <h2>36 beads, one decision</h2>
+  <p>Each five-second piece gets its own bead. We average all 36, and the side of the midpoint decides the prediction.</p>
+  <div class="figure"><strong id="meanP"></strong><span id="meanNote"></span></div>
+  <p id="voteVerdict"></p>
+  <p class="note">This network never trained on any piece from <span data-b="hero"></span>.</p>
+</div></section>
+
+<section id="new-students"><div class="panel">
+  <h2>First test: students it has never met</h2>
+  <p>Each lane holds one student’s recording in six blocks of 30 seconds. The network trains on ten students. Two more, the validation set, decide when it has learned enough. The last two are the test.</p>
+  <div class="legend"><span><i class="train"></i>Training</span><span><i class="val"></i>Validation</span><span><i class="test"></i>Test</span></div>
+  <div class="row"><button class="outline" data-fold="0"><b>Next round</b><i></i></button><span class="mono" id="foldA"></span></div>
+  <p class="note">Seven rounds give every student one turn as a test student.</p>
+</div></section>
+
+<section id="familiar"><div class="panel">
+  <h2>Second test: students it already knows</h2>
+  <p>Same recordings, different cut. Now every student helps train the network, and we hold back one 30-second block from each of them.</p>
+  <p>The block is new. The student is not.</p>
+  <div class="legend"><span><i class="train"></i>Training</span><span><i class="val"></i>Validation</span><span><i class="test"></i>Test</span></div>
+  <div class="row"><button class="outline" data-fold="1"><b>Next round</b><i></i></button><span class="mono" id="foldB"></span></div>
+</div></section>
+
+<section id="result-new"><div class="panel">
+  <h2>New students: <span class="nowrap"><span data-b="scoreA"></span> of 14 correct</span></h2>
+  <p>The students facing you were predicted correctly. The others are turned away. Guessing would get about seven right.</p>
+  <div class="tally" data-tally="0"></div>
+  <p id="heroA"></p>
+</div></section>
+
+<section id="result-familiar"><div class="panel">
+  <h2>Familiar students: <span class="nowrap"><span data-b="scoreB"></span> of 14 correct</span></h2>
+  <p id="heroB"></p>
+  <div class="tally" data-tally="1"></div>
+  <table id="scores"></table>
+  <p class="note">The network may have picked up each person’s recording pattern instead of a preference. The study did not test that directly.</p>
+</div></section>
+
+<section id="why"><div class="panel">
+  <h2>Ask why, five times</h2>
+  <p>GNNExplainer marks the seven pairs that mattered most for a prediction. We ran it five times on the same graph and the same network. Only its random starting point changed.</p>
+  <div class="figure"><strong id="sharedBig"></strong><span id="sharedNote"></span></div>
+  <div class="slider"><label for="segWhy">Piece <output id="segWhyOut"></output></label><input type="range" id="segWhy" min="0" max="35" value="0"><span id="segWhyNote"></span></div>
+  <div class="switch" data-scheme role="group" aria-label="Test"><button value="0" aria-pressed="true">New students</button><button value="1" aria-pressed="false">Familiar students</button></div>
+</div></section>
+
+<section id="groups"><div class="panel">
+  <h2>Does any pair mark a preference?</h2>
+  <p>If one did, the network would lean on it for one group and ignore it for the other. Thicker threads were picked more often. <b class="red">Red</b> pairs rank in the top seven for both groups.</p>
+  <div class="figure"><strong id="bothBig"></strong><span id="bothNote"></span></div>
+  <p id="gapNote"></p>
+  <div class="switch" data-scheme role="group" aria-label="Test"><button value="0" aria-pressed="true">New students</button><button value="1" aria-pressed="false">Familiar students</button></div>
+</div></section>
+
+<section id="end"><div class="panel">
+  <h2>What we can say about a new student</h2>
+  <p>This study did not establish that EEG can predict a new student’s learning preference. The network did better with students it had already met, and its explanations changed from run to run.</p>
+  <p>The evidence is small: 14 students per task, three minutes each, eight sensors. Longer recordings, more students and denser caps are the next things to try.</p>
+  <ul class="links"><li><a href="https://abdiel.works/eeg/">This page: abdiel.works/eeg</a></li><li><a href="https://github.com/dlzcods/xai-eeg-gcn">Code and results</a></li><li><a href="https://doi.org/10.17632/vt65n2ydpm.1">HMT-S dataset (CC BY 4.0)</a></li></ul>
+  <p class="note"><span lang="id">Penerapan Explainable Artificial Intelligence pada Graph Convolutional Network Berbasis Phase Locking Value untuk Klasifikasi Preferensi Belajar Berdasarkan Sinyal EEG</span>. The author recorded the EEG together with the research team at the Universitas Amikom Purwokerto study center.</p>
+</div></section>
+
+<section id="thanks"><div class="panel">
+  <h2>Thank you</h2>
+  <p class="by"><b>Muhammad Abdiel Al Hafiz</b><br>Undergraduate thesis, Informatics, Universitas Amikom Purwokerto</p>
+  <div class="row"><button class="outline" data-go="0"><b>Back to the beginning</b><i></i></button></div>
+</div></section>
+</main>
+
+<div class="pager"><button id="prev" aria-label="Previous step"></button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next step"></button></div>
+<div id="fallback" hidden>This page needs WebGL for the 3D scene, and this browser has it turned off. The text still works. For the 3D scene, open <a href="https://abdiel.works/eeg/">abdiel.works/eeg</a> in another browser.</div>
+</body>
+</html>
