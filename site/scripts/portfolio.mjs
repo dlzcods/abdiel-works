@@ -106,7 +106,7 @@ export async function buildPortfolio(output) {
 <meta name="twitter:image" content="${origin + (image || '/assets/og-v2.png')}">`:""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&amp;display=swap">
-<link rel="stylesheet" href="/css/portfolio.css?v=20261216a">
+<link rel="stylesheet" href="/css/portfolio.css?v=20261227a">
 ${mastAssets}
 <script type="application/ld+json">${JSON.stringify(data).replaceAll("<","\\u003c")}</script>
 ${analytics}
@@ -143,7 +143,7 @@ ${beacon}
 
   function listing(p) {
     return `<a class="listing" href="${local(p.path)}">
-      <img src="/assets/project-scenes/${p.scene}-640.webp" width="640" height="427" alt="" loading="lazy">
+      <canvas data-ascii="${p.scene}" aria-hidden="true"></canvas>
       <div><h3>${escape(id?p.idTitle:p.title)}</h3><p>${escape(id?localized[p.scene].question:p.question)}</p></div>
       <span aria-hidden="true">↗</span></a>`;
   }
@@ -160,7 +160,8 @@ ${beacon}
     description:t("Explore RAG, LLM evaluation and computer vision through seven case studies. Client names are withheld.","Tujuh proyek AI Muhammad Abdiel Al Hafiz, dari pencarian pasal di server klien hingga uji konsistensi nilai esai dan klasifikasi foto retina."),
     intro:id?"Empat proyek klien dan tiga riset, lengkap dengan proses dan hasilnya. Nama klien dan produk dirahasiakan.":undefined,
     body:collection(t("Client case studies","Studi kasus klien"),cases)+
-      collection(t("Research case studies","Studi kasus riset"),research)+section(t("Project management","Manajemen proyek"),deliveryLink),
+      collection(t("Research case studies","Studi kasus riset"),research)+section(t("Project management","Manajemen proyek"),deliveryLink)+
+      '<script type="module" src="/js/project-ascii.js?v=20261227a"></script>',
   });
   for (const original of projects) {
     const p = id ? {...original,...localized[original.scene]} : original;
