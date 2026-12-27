@@ -161,7 +161,7 @@ ${beacon}
     intro:id?"Empat proyek klien dan tiga riset, lengkap dengan proses dan hasilnya. Nama klien dan produk dirahasiakan.":undefined,
     body:collection(t("Client case studies","Studi kasus klien"),cases)+
       collection(t("Research case studies","Studi kasus riset"),research)+section(t("Project management","Manajemen proyek"),deliveryLink)+
-      '<script type="module" src="/js/project-ascii.js?v=20261227a"></script>',
+      '<script type="module" src="/js/project-ascii.js?v=20261227b"></script>',
   });
   for (const original of projects) {
     const p = id ? {...original,...localized[original.scene]} : original;

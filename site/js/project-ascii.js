@@ -75,7 +75,10 @@ export const scenes = {
     });
     piece(30, -34, .14, [4, 88], [-50, 44], () => { bar(c, 10, -44, 76, 11, 10); bar(c, 10, -24, 48, 8, 120); });
     piece(22, 40, -.1, [4, 88], [-2, 54], () => {
-      [.45, .8, .6, 1].forEach((v, i) => bar(c, 11 + i * 19, 46 - 42 * v, 12, 42 * v, i === 3 ? 0 : 90));
+      [.5, .75, .6, .9].forEach((v, i) => {
+        const tall = 44 * (v + .12 * Math.sin(p * Math.PI * 12 + i * 1.9));   // live numbers keep changing
+        bar(c, 11 + i * 19, 47 - tall, 12, tall, i === 3 ? 0 : 90);
+      });
     });
   } },
 
@@ -195,17 +198,20 @@ export const scenes = {
       }
       letter(c, '§', 137, 81, 30);
     };
-    const stops = [[0, 52, 52], [.16, 178, 50], [.32, 62, 104], [.46, 137, 80], [.88, 137, 80], [1, 52, 52]];
+    const stops = [[0, 52, 52], [.18, 180, 48], [.36, 60, 106], [.52, 137, 80], [.78, 137, 80], [1, 52, 52]];
     const i = Math.max(1, stops.findIndex(s => s[0] >= p));
     const [a, b] = [stops[i - 1], stops[i]], k = ease(span(p, a[0], b[0]));
-    const x = mix(a[1], b[1], k), y = mix(a[2], b[2], k), r = 47;
+    // The hand never holds the lens quite still, and the found sign swells.
+    const aimX = mix(a[1], b[1], k), aimY = mix(a[2], b[2], k), r = 47;
+    const x = aimX + 5 * Math.sin(p * Math.PI * 8), y = aimY + 4 * Math.cos(p * Math.PI * 6);
+    const zoom = 2.4 + .5 * Math.sin(Math.PI * span(p, .5, .8)) ** 2;
     words(false);
     c.lineCap = 'round';
     c.beginPath(); c.moveTo(x + r * .74, y + r * .74); c.lineTo(x + r * 1.5, y + r * 1.5); c.lineWidth = 23; c.strokeStyle = '#fff'; c.stroke();
     c.beginPath(); c.moveTo(x + r * .74, y + r * .74); c.lineTo(x + r * 1.5, y + r * 1.5); c.lineWidth = 13; c.strokeStyle = '#000'; c.stroke();
     disc(c, x, y, r + 8); c.fillStyle = '#fff'; c.fill();
     c.save(); disc(c, x, y, r - 4); c.clip();
-    c.translate(x, y); c.scale(2.5, 2.5); c.translate(-x, -y); words(true); c.restore();
+    c.translate(x, y); c.scale(zoom, zoom); c.translate(-aimX, -aimY); words(true); c.restore();
     disc(c, x, y, r); c.lineWidth = 8; c.strokeStyle = shade(c, x - r, y - r, x + r, y + r, 90, 0); c.stroke();
   } },
 };
